@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3d2b">
+<title>Detector de vespa asiàtica</title>
+<style>
+  :root {
+    --blau: #10069F;          /* blau de la bandera d'Andorra */
+    --groc: #FEDD00;          /* groc de la bandera */
+    --vermell: #D50032;       /* vermell de la bandera */
+    --blau-clar: #ECEBFA;
+    --vermell-clar: #FDE8EE;
+    --verd-clar: #E7F4EA;
+    --gris: #5f6368; --vora: #dcdde3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f5f6fa; color: #1b1c22; line-height: 1.45;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  /* Franja amb els colors de la bandera */
+  .bandera { display: flex; height: 8px; }
+  .bandera span { flex: 1; }
+  .bandera .b { background: var(--blau); }
+  .bandera .g { background: var(--groc); }
+  .bandera .v { background: var(--vermell); }
+  header { background: #fff; border-bottom: 1px solid var(--vora); }
+  .cap { max-width: 520px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .foto-vespa { width: 96px; height: 96px; flex: none; }
+  .foto-vespa img {
+    width: 96px; height: 96px; object-fit: cover; border-radius: 50%;
+    border: 4px solid var(--groc); box-shadow: 0 0 0 3px var(--blau); display: block;
+  }
+  .foto-vespa svg { width: 96px; height: 96px; display: none; }
+  .foto-vespa.sense-foto img { display: none; }
+  .foto-vespa.sense-foto svg { display: block; }
+  footer a { color: var(--gris); }
+  header h1 { margin: 0; font-size: 1.3rem; color: var(--blau); line-height: 1.2; }
+  header p { margin: 4px 0 0; font-size: .88rem; color: var(--gris); }
+  .etiqueta {
+    display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+    background: var(--groc); color: #3a3000; font-size: .75rem; font-weight: 700;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  .targeta {
+    background: #fff; border: 1px solid var(--vora); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .targeta p { margin: 0 0 8px; }
+  .targeta p:last-child { margin-bottom: 0; }
+  .boto {
+    display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px;
+    font-size: 1rem; font-weight: 700; text-align: center; cursor: pointer;
+    font-family: inherit;
+  }
+  .boto + .boto { margin-top: 10px; }
+  .boto-principal { background: var(--blau); color: #fff; }
+  .boto-secundari { background: #fff; color: var(--blau); border: 2px solid var(--blau); }
+  .boto-avis { background: var(--vermell); color: #fff; margin-top: 12px; }
+  .boto:disabled, .boto.desactivat { opacity: .45; cursor: default; pointer-events: none; }
+  #camera { display: none; }
+  #vista {
+    display: none; width: 100%; max-height: 360px; object-fit: contain;
+    border-radius: 12px; background: #000; margin-bottom: 12px;
+  }
+  .amagat { display: none !important; }
+  .estat { display: flex; gap: 10px; align-items: center; margin: 14px 0; color: var(--gris); }
+  .roda {
+    width: 20px; height: 20px; border: 3px solid #d6d6ea; border-top-color: var(--blau);
+    border-radius: 50%; animation: gira .9s linear infinite; flex: none;
+  }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .resultat h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .ok { background: var(--verd-clar); }
+  .info { background: var(--blau-clar); }
+  .alerta { background: var(--vermell-clar); border-color: #f0b3c4; }
+  .alerta h2 { color: var(--vermell); }
+  .petit { font-size: .85rem; color: var(--gris); }
+  .barra { height: 8px; background: #e3e4ec; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+  .barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--blau), var(--groc), var(--vermell)); }
+  .error { color: var(--vermell); font-weight: 600; margin-top: 10px; }
+  footer { text-align: center; font-size: .78rem; color: var(--gris); padding: 8px 16px 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bandera" aria-hidden="true"><span class="b"></span><span class="g"></span><span class="v"></span></div>
+  <div class="cap">
+    <!-- Foto real de vespa asiàtica (Wikimedia Commons, CC BY-SA 4.0).
+         Si la foto no carrega, es mostra el dibuix com a reserva. -->
+    <div class="foto-vespa">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Asian_hornet_(Vespa_velutina).jpg?width=330"
+           alt="Vespa asiàtica (Vespa velutina)"
+           onerror="this.parentNode.classList.add('sense-foto')">
+    <!-- Il·lustració d'una vespa asiàtica (Vespa velutina) vista des de dalt -->
+    <svg viewBox="0 0 120 120" role="img" aria-label="Vespa asiàtica">
+      <defs>
+        <clipPath id="abdomen"><ellipse cx="60" cy="84" rx="15" ry="25"/></clipPath>
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="#FFF8D6"/>
+      <!-- potes: fosques amb l'extrem groc -->
+      <g stroke-linecap="round" fill="none">
+        <path d="M50 46 L33 38 L27 30" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M27 30 L24 25" stroke="#F2C230" stroke-width="3"/>
+        <path d="M49 52 L30 54 L22 50" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M22 50 L17 49" stroke="#F2C230" stroke-width="3"/>
+        <path d="M51 58 L36 70 L32 80" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M32 80 L31 86" stroke="#F2C230" stroke-width="3"/>
+        <path d="M70 46 L87 38 L93 30" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M93 30 L96 25" stroke="#F2C230" stroke-width="3"/>
+        <path d="M71 52 L90 54 L98 50" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M98 50 L103 49" stroke="#F2C230" stroke-width="3"/>
+        <path d="M69 58 L84 70 L88 80" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M88 80 L89 86" stroke="#F2C230" stroke-width="3"/>
+      </g>
+      <!-- ales -->
+      <ellipse cx="44" cy="66" rx="9" ry="27" transform="rotate(-22 44 66)" fill="#B9C8E6" fill-opacity=".6" stroke="#8798BD" stroke-width="1"/>
+      <ellipse cx="76" cy="66" rx="9" ry="27" transform="rotate(22 76 66)" fill="#B9C8E6" fill-opacity=".6" stroke="#8798BD" stroke-width="1"/>
+      <!-- abdomen fosc amb una sola banda taronja (4t segment) -->
+      <g clip-path="url(#abdomen)">
+        <rect x="40" y="58" width="40" height="52" fill="#2A1B12"/>
+        <rect x="40" y="71" width="40" height="2" fill="#7A5A22"/>
+        <rect x="40" y="79" width="40" height="2" fill="#7A5A22"/>
+        <rect x="40" y="87" width="40" height="9" fill="#F28C1B"/>
+        <rect x="40" y="100" width="40" height="10" fill="#1A110B"/>
+      </g>
+      <!-- tòrax negre vellutat -->
+      <ellipse cx="60" cy="50" rx="12" ry="11" fill="#141414"/>
+      <!-- cap groc-ataronjat i antenes -->
+      <path d="M56 22 Q50 12 42 9" stroke="#1c1c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M64 22 Q70 12 78 9" stroke="#1c1c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="31" r="9.5" fill="#F0A020"/>
+      <ellipse cx="53" cy="29" rx="3" ry="5" fill="#2a1b12"/>
+      <ellipse cx="67" cy="29" rx="3" ry="5" fill="#2a1b12"/>
+    </svg>
+    </div>
+    <div>
+      <h1>Detector de vespa asiàtica</h1>
+      <p>Ciència ciutadana per protegir les abelles d'Andorra</p>
+      <span class="etiqueta">Projecte First Lego League</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="targeta">
+    <p><strong>Com funciona:</strong> fes una foto de prop a l'insecte, al mateix lloc on l'has vist. L'app et dirà si sembla una vespa asiàtica i, si ho és, podràs avisar els Banders.</p>
+    <p class="petit">⚠️ No t'acostis mai a un niu ni intentis atrapar la vespa. Fes la foto des d'una distància segura.</p>
+  </div>
+
+  <img id="vista" alt="Foto que has fet">
+
+  <input type="file" id="camera" accept="image/*" capture="environment">
+  <label for="camera" id="botoCamera" class="boto boto-principal"><span id="textCamera">Fer una foto</span></label>
+  <button id="analitzar" class="boto boto-secundari" disabled>Analitzar la foto</button>
+
+  <div id="estat" class="estat amagat"><div class="roda"></div><span id="textEstat"></span></div>
+
+  <div id="resultat" class="targeta resultat amagat" aria-live="polite">
+    <h2 id="titolResultat"></h2>
+    <div id="blocConfianca" class="amagat">
+      <span class="petit">Seguretat de la IA: <strong id="textConfianca"></strong></span>
+      <div class="barra"><span id="barraConfianca"></span></div>
+    </div>
+    <p id="textResultat"></p>
+
+    <div id="zonaAvis" class="amagat">
+      <p class="petit">Si envies l'avís, els Banders rebran <strong>la foto, la ubicació del teu mòbil i la data i hora</strong>. No s'envia cap altra dada teva. La IA es pot equivocar: una persona experta revisarà l'avís.</p>
+      <button id="enviar" class="boto boto-avis">Enviar l'avís als Banders</button>
+      <p id="errorAvis" class="error amagat"></p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="bandera" aria-hidden="true" style="max-width:120px;margin:0 auto 8px;border-radius:4px;overflow:hidden"><span class="b"></span><span class="g"></span><span class="v"></span></div>
+  Prototip · Andorra<br>
+  Foto de la vespa: Sharp Photography ·
+  <a href="https://commons.wikimedia.org/wiki/File:Asian_hornet_(Vespa_velutina).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> ·
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+</footer>
+
+<script>
+// ============ CONFIGURACIÓ ============
+// Enganxeu aquí l'URL de l'aplicació web de l'Apps Script (acaba en /exec).
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyL_jm2Yu-kQG-pW-lC4W4pknEuc_7_xglyV2ASNLCP7EJ_yatlmOy3I0FwYopycthb/exec';
+// Mida màxima de la foto (en píxels) abans d'enviar-la. Més petita = més ràpid.
+const MIDA_MAXIMA = 1024;
+// =====================================
+
+const $ = (id) => document.getElementById(id);
+let fotoBase64 = null;   // la foto reduïda, en text base64
+let token = null;        // "tiquet" que dona el servidor quan detecta una possible velutina
+let fotoAnalitzada = false;
+
+const NOMS_ESPECIE = {
+  velutina: 'vespa asiàtica (Vespa velutina)',
+  crabro: 'crabró o vespa europea (Vespa crabro), que és autòctona',
+  altra_vespa: 'una vespa comuna',
+  no_vespa: 'no és una vespa'
+};
+
+// 1. L'usuari fa la foto
+$('camera').addEventListener('change', async (e) => {
+  const fitxer = e.target.files[0];
+  e.target.value = '';                 // permet tornar a fer una foto després
+  if (!fitxer) return;
+  reinicia();
+  try {
+    fotoBase64 = await redueixFoto(fitxer, MIDA_MAXIMA);
+    $('vista').src = 'data:image/jpeg;base64,' + fotoBase64;
+    $('vista').style.display = 'block';
+    $('analitzar').disabled = false;
+    $('textCamera').textContent = 'Fer una altra foto';
+  } catch (err) {
+    mostraResultat('alerta', "No s'ha pogut llegir la foto", 'Prova de fer-la una altra vegada.');
+  }
+});
+
+// 2. L'usuari demana analitzar-la
+$('analitzar').addEventListener('click', async () => {
+  if (!fotoBase64) return;
+  ocupat(true, 'Analitzant la foto… Pot trigar fins a un minut.');
+  try {
+    const r = await cridaServidor({ accio: 'analitzar', imatge: fotoBase64 });
+    if (r.error) { mostraResultat('alerta', 'Hi ha hagut un problema', r.error); return; }
+    fotoAnalitzada = true;             // no gastem una altra anàlisi amb la mateixa foto
+
+    switch (r.decisio) {
+      case 'no_vespa':
+        mostraResultat('info', 'Això no sembla una vespa',
+          r.motiu + ' No cal enviar cap avís.', r.confianca);
+        break;
+      case 'altra_vespa':
+        mostraResultat('ok', 'És una vespa, però no asiàtica',
+          'Sembla ' + (NOMS_ESPECIE[r.especie] || 'una altra vespa') + '. ' + r.motiu + ' Gràcies per mirar-ho!',
+          r.confianca);
+        break;
+      case 'repetir':
+        mostraResultat('info', 'No n\'estic prou segur',
+          r.motiu + ' Fes una altra foto més de prop, amb bona llum i amb l\'insecte sencer.',
+          r.confianca);
+        break;
+      case 'velutina':
+        token = r.token;
+        mostraResultat('alerta', 'Possible vespa asiàtica!', r.motiu, r.confianca);
+        $('zonaAvis').classList.remove('amagat');
+        break;
+      default:
+        mostraResultat('alerta', 'Resposta inesperada', 'Torna-ho a provar.');
+    }
+  } catch (err) {
+    mostraResultat('alerta', 'Sense connexió amb el servidor', missatgeConnexio(err));
+  } finally {
+    ocupat(false);
+  }
+});
+
+// 3. Només si és una possible velutina: agafem el GPS i enviem l'avís
+$('enviar').addEventListener('click', async () => {
+  $('errorAvis').classList.add('amagat');
+  ocupat(true, 'Obtenint la ubicació…');
+  let coords;
+  try {
+    coords = await obtenUbicacio();
+  } catch (err) {
+    ocupat(false);
+    mostraErrorAvis(missatgeGPS(err));
+    return;
+  }
+
+  ocupat(true, 'Enviant l\'avís…');
+  try {
+    const r = await cridaServidor({
+      accio: 'enviar', token, imatge: fotoBase64,
+      lat: coords.latitude, lon: coords.longitude, precisio: Math.round(coords.accuracy)
+    });
+    if (r.error) { mostraErrorAvis(r.error); return; }
+    token = null;
+    mostraResultat('ok', 'Avís enviat. Gràcies!',
+      'Els Banders revisaran la foto i la ubicació. Recorda: no t\'acostis a la vespa ni al niu.');
+  } catch (err) {
+    mostraErrorAvis(missatgeConnexio(err));
+  } finally {
+    ocupat(false);
+  }
+});
+
+// ---------- Funcions auxiliars ----------
+
+// Redueix la foto (els mòbils fan fotos de 5–10 MB) i la passa a JPEG en base64
+async function redueixFoto(fitxer, max) {
+  const bmp = await createImageBitmap(fitxer);
+  const escala = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * escala);
+  c.height = Math.round(bmp.height * escala);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+// Envia dades a l'Apps Script. Sense capçalera Content-Type a propòsit:
+// així el navegador no fa la petició prèvia (CORS) que Apps Script no accepta.
+async function cridaServidor(dades) {
+  if (URL_SCRIPT.startsWith('ENGANXA')) throw new Error('SENSE_CONFIGURAR');
+  const res = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(dades) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function obtenUbicacio() {
+  return new Promise((resol, rebutja) => {
+    if (!navigator.geolocation) { rebutja({ code: 'NO_SUPORTAT' }); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resol(pos.coords),
+      (err) => rebutja(err),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+function missatgeGPS(err) {
+  switch (err && err.code) {
+    case 1: return 'Cal que donis permís d\'ubicació al navegador per poder enviar l\'avís.';
+    case 2: return 'No s\'ha pogut trobar la ubicació. Activa el GPS o prova-ho a l\'aire lliure.';
+    case 3: return 'La ubicació ha trigat massa. Torna-ho a provar.';
+    case 'NO_SUPORTAT': return 'Aquest navegador no permet obtenir la ubicació.';
+    default: return 'No s\'ha pogut obtenir la ubicació.';
+  }
+}
+
+function missatgeConnexio(err) {
+  if (err && err.message === 'SENSE_CONFIGURAR')
+    return 'L\'app no està configurada: falta l\'adreça de l\'Apps Script (URL_SCRIPT).';
+  return 'Comprova que tens internet i torna-ho a provar.';
+}
+
+// Mostra el resultat. Fem servir textContent (no innerHTML) perquè el text
+// que ve de la IA no pugui injectar codi a la pàgina.
+function mostraResultat(tipus, titol, text, confianca) {
+  const caixa = $('resultat');
+  caixa.className = 'targeta resultat ' + tipus;
+  $('titolResultat').textContent = titol;
+  $('textResultat').textContent = text || '';
+  if (typeof confianca === 'number') {
+    $('textConfianca').textContent = confianca + '%';
+    $('barraConfianca').style.width = confianca + '%';
+    $('blocConfianca').classList.remove('amagat');
+  } else {
+    $('blocConfianca').classList.add('amagat');
+  }
+  $('zonaAvis').classList.add('amagat');
+  caixa.classList.remove('amagat');
+}
+
+function mostraErrorAvis(text) {
+  $('errorAvis').textContent = text;
+  $('errorAvis').classList.remove('amagat');
+}
+
+function ocupat(actiu, text) {
+  $('estat').classList.toggle('amagat', !actiu);
+  if (text) $('textEstat').textContent = text;
+  $('botoCamera').classList.toggle('desactivat', actiu);
+  $('enviar').disabled = actiu;
+  // El botó d'analitzar només s'activa si hi ha foto i encara no s'ha analitzat bé
+  $('analitzar').disabled = actiu || !fotoBase64 || fotoAnalitzada;
+}
+
+function reinicia() {
+  fotoBase64 = null; token = null; fotoAnalitzada = false;
+  $('resultat').classList.add('amagat');
+  $('zonaAvis').classList.add('amagat');
+  $('errorAvis').classList.add('amagat');
+  $('analitzar').disabled = true;
+}
+</script>
+</body>
+</html>
