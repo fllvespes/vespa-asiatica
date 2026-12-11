@@ -7,20 +7,34 @@
 <title>Detector de vespa asiàtica</title>
 <style>
   :root {
-    --verd: #1f3d2b; --verd-clar: #e8f0ea;
-    --groc: #f2b632;
-    --vermell: #b3261e; --vermell-clar: #fbe9e7;
-    --blau-clar: #e8eef8;
-    --gris: #5f6368; --vora: #d9dcd8;
+    --blau: #10069F;          /* blau de la bandera d'Andorra */
+    --groc: #FEDD00;          /* groc de la bandera */
+    --vermell: #D50032;       /* vermell de la bandera */
+    --blau-clar: #ECEBFA;
+    --vermell-clar: #FDE8EE;
+    --verd-clar: #E7F4EA;
+    --gris: #5f6368; --vora: #dcdde3;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: #f6f7f5; color: #1b1c1b; line-height: 1.45;
+    margin: 0; background: #f5f6fa; color: #1b1c22; line-height: 1.45;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header { background: var(--verd); color: #fff; padding: 18px 20px; }
-  header h1 { margin: 0; font-size: 1.25rem; }
-  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  /* Franja amb els colors de la bandera */
+  .bandera { display: flex; height: 8px; }
+  .bandera span { flex: 1; }
+  .bandera .b { background: var(--blau); }
+  .bandera .g { background: var(--groc); }
+  .bandera .v { background: var(--vermell); }
+  header { background: #fff; border-bottom: 1px solid var(--vora); }
+  .cap { max-width: 520px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .cap svg { width: 78px; height: 78px; flex: none; }
+  header h1 { margin: 0; font-size: 1.3rem; color: var(--blau); line-height: 1.2; }
+  header p { margin: 4px 0 0; font-size: .88rem; color: var(--gris); }
+  .etiqueta {
+    display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+    background: var(--groc); color: #3a3000; font-size: .75rem; font-weight: 700;
+  }
   main { max-width: 520px; margin: 0 auto; padding: 16px; }
   .targeta {
     background: #fff; border: 1px solid var(--vora); border-radius: 14px;
@@ -30,41 +44,90 @@
   .targeta p:last-child { margin-bottom: 0; }
   .boto {
     display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px;
-    font-size: 1rem; font-weight: 600; text-align: center; cursor: pointer;
+    font-size: 1rem; font-weight: 700; text-align: center; cursor: pointer;
     font-family: inherit;
   }
   .boto + .boto { margin-top: 10px; }
-  .boto-principal { background: var(--verd); color: #fff; }
-  .boto-secundari { background: #fff; color: var(--verd); border: 2px solid var(--verd); }
+  .boto-principal { background: var(--blau); color: #fff; }
+  .boto-secundari { background: #fff; color: var(--blau); border: 2px solid var(--blau); }
   .boto-avis { background: var(--vermell); color: #fff; margin-top: 12px; }
   .boto:disabled, .boto.desactivat { opacity: .45; cursor: default; pointer-events: none; }
   #camera { display: none; }
   #vista {
     display: none; width: 100%; max-height: 360px; object-fit: contain;
-    border-radius: 10px; background: #000; margin-bottom: 12px;
+    border-radius: 12px; background: #000; margin-bottom: 12px;
   }
   .amagat { display: none !important; }
   .estat { display: flex; gap: 10px; align-items: center; margin: 14px 0; color: var(--gris); }
   .roda {
-    width: 20px; height: 20px; border: 3px solid #cfd5d0; border-top-color: var(--verd);
+    width: 20px; height: 20px; border: 3px solid #d6d6ea; border-top-color: var(--blau);
     border-radius: 50%; animation: gira .9s linear infinite; flex: none;
   }
   @keyframes gira { to { transform: rotate(360deg); } }
   .resultat h2 { margin: 0 0 6px; font-size: 1.1rem; }
   .ok { background: var(--verd-clar); }
   .info { background: var(--blau-clar); }
-  .alerta { background: var(--vermell-clar); border-color: #e4b4ae; }
+  .alerta { background: var(--vermell-clar); border-color: #f0b3c4; }
+  .alerta h2 { color: var(--vermell); }
   .petit { font-size: .85rem; color: var(--gris); }
-  .barra { height: 8px; background: #e3e5e2; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
-  .barra span { display: block; height: 100%; background: var(--groc); }
+  .barra { height: 8px; background: #e3e4ec; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+  .barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--blau), var(--groc), var(--vermell)); }
   .error { color: var(--vermell); font-weight: 600; margin-top: 10px; }
+  footer { text-align: center; font-size: .78rem; color: var(--gris); padding: 8px 16px 24px; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Detector de vespa asiàtica</h1>
-  <p>Prototip · Projecte First Lego League</p>
+  <div class="bandera" aria-hidden="true"><span class="b"></span><span class="g"></span><span class="v"></span></div>
+  <div class="cap">
+    <!-- Il·lustració d'una vespa asiàtica (Vespa velutina) vista des de dalt -->
+    <svg viewBox="0 0 120 120" role="img" aria-label="Vespa asiàtica">
+      <defs>
+        <clipPath id="abdomen"><ellipse cx="60" cy="84" rx="15" ry="25"/></clipPath>
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="#FFF8D6"/>
+      <!-- potes: fosques amb l'extrem groc -->
+      <g stroke-linecap="round" fill="none">
+        <path d="M50 46 L33 38 L27 30" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M27 30 L24 25" stroke="#F2C230" stroke-width="3"/>
+        <path d="M49 52 L30 54 L22 50" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M22 50 L17 49" stroke="#F2C230" stroke-width="3"/>
+        <path d="M51 58 L36 70 L32 80" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M32 80 L31 86" stroke="#F2C230" stroke-width="3"/>
+        <path d="M70 46 L87 38 L93 30" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M93 30 L96 25" stroke="#F2C230" stroke-width="3"/>
+        <path d="M71 52 L90 54 L98 50" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M98 50 L103 49" stroke="#F2C230" stroke-width="3"/>
+        <path d="M69 58 L84 70 L88 80" stroke="#1c1c1c" stroke-width="3"/>
+        <path d="M88 80 L89 86" stroke="#F2C230" stroke-width="3"/>
+      </g>
+      <!-- ales -->
+      <ellipse cx="44" cy="66" rx="9" ry="27" transform="rotate(-22 44 66)" fill="#B9C8E6" fill-opacity=".6" stroke="#8798BD" stroke-width="1"/>
+      <ellipse cx="76" cy="66" rx="9" ry="27" transform="rotate(22 76 66)" fill="#B9C8E6" fill-opacity=".6" stroke="#8798BD" stroke-width="1"/>
+      <!-- abdomen fosc amb una sola banda taronja (4t segment) -->
+      <g clip-path="url(#abdomen)">
+        <rect x="40" y="58" width="40" height="52" fill="#2A1B12"/>
+        <rect x="40" y="71" width="40" height="2" fill="#7A5A22"/>
+        <rect x="40" y="79" width="40" height="2" fill="#7A5A22"/>
+        <rect x="40" y="87" width="40" height="9" fill="#F28C1B"/>
+        <rect x="40" y="100" width="40" height="10" fill="#1A110B"/>
+      </g>
+      <!-- tòrax negre vellutat -->
+      <ellipse cx="60" cy="50" rx="12" ry="11" fill="#141414"/>
+      <!-- cap groc-ataronjat i antenes -->
+      <path d="M56 22 Q50 12 42 9" stroke="#1c1c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M64 22 Q70 12 78 9" stroke="#1c1c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="31" r="9.5" fill="#F0A020"/>
+      <ellipse cx="53" cy="29" rx="3" ry="5" fill="#2a1b12"/>
+      <ellipse cx="67" cy="29" rx="3" ry="5" fill="#2a1b12"/>
+    </svg>
+    <div>
+      <h1>Detector de vespa asiàtica</h1>
+      <p>Ciència ciutadana per protegir les abelles d'Andorra</p>
+      <span class="etiqueta">Projecte First Lego League</span>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -96,6 +159,11 @@
     </div>
   </div>
 </main>
+
+<footer>
+  <div class="bandera" aria-hidden="true" style="max-width:120px;margin:0 auto 8px;border-radius:4px;overflow:hidden"><span class="b"></span><span class="g"></span><span class="v"></span></div>
+  Prototip · Andorra
+</footer>
 
 <script>
 // ============ CONFIGURACIÓ ============
